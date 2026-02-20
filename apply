@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+bash_aliases() {
+  local src="$DOTFILES_DIR/bash_aliases"
+  local dest="$HOME/.bash_aliases"
+
+  echo "Applying bash_aliases..."
+
+  if grep -qF "### TMUX ###" "$dest" 2>/dev/null; then
+    echo "  bash_aliases already applied, skipping."
+    return
+  fi
+
+  cat "$src" >> "$dest"
+  echo "  Appended $src → $dest"
+
+  # Reload if we're in an interactive shell
+  if [[ $- == *i* ]]; then
+    source "$dest"
+    echo "  Reloaded $dest"
+  else
+    echo "  Run 'source ~/.bash_aliases' to reload in your current shell."
+  fi
+}
+
+all() {
+  bash_aliases
+}
+
+# If arguments are passed, run the named function(s); otherwise run all
+if [[ $# -gt 0 ]]; then
+  for cmd in "$@"; do
+    if declare -f "$cmd" > /dev/null; then
+      "$cmd"
+    else
+      echo "Unknown function: $cmd"
+      echo "Available: bash_aliases, all"
+      exit 1
+    fi
+  done
+else
+  all
+fi
